@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Code Generator - Material Flat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Material Flat Design via CSS -->
+    <style>
+        body {
+            background: #ECE9F7;
+            min-height: 100vh;
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: #fff;
+            box-shadow: 0 4px 24px rgba(60,72,120,.12);
+            border-radius: 16px;
+            padding: 32px 28px 24px 28px;
+            min-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #355C7D;
+            margin-bottom: 12px;
+            text-shadow: 0 1px 0 #e3e3e3;
+        }
+        label {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #444864;
+            font-weight: 500;
+            align-self: flex-start;
+        }
+        textarea {
+            width: 100%;
+            min-width: 260px;
+            max-width: 280px;
+            min-height: 58px;
+            max-height: 180px;
+            resize: vertical;
+            background: #f3f5f8;
+            border: none;
+            border-radius: 7px;
+            padding: 14px 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: #222b3a;
+            outline: 0;
+            box-shadow: 0 1px 2px #f4f4f7;
+            transition: background 0.18s;
+        }
+        textarea:focus {
+            background: #e0ddfb;
+        }
+        .qr-space {
+            margin: 24px 0 18px 0;
+            background: #f6f5fb;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 10px #e4dcfc70;
+            min-width: 180px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button {
+            background: linear-gradient(90deg,#6a93cb 2%, #355C7D 96%);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            padding: 11px 28px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: .04em;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 1px 4px #cbe7f6a0;
+            transition: background .2s;
+        }
+        button:hover {
+            background: linear-gradient(90deg,#476ba2 2%, #222d4d 96%);
+        }
+        .footer {
+            margin-top: 26px;
+            font-size: 0.93em;
+            color: #a4a2ba;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ty's QR Code Generator</h1>
+        <label for="qrInput">Text to encode</label>
+        <textarea id="qrInput" placeholder="Type or paste text here..." maxlength="500"></textarea>
+        <div class="qr-space">
+            <div id="qrcode"></div>
+        </div>
+        <button id="downloadBtn" style="display:none;">Download QR PNG</button>
+        <div class="footer">&copy; 2026 Tylor Dettore</div>
+    </div>
+    <!-- QRCode.js from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+    let qr = null;
+    const qrDiv = document.getElementById('qrcode');
+    const textarea = document.getElementById('qrInput');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Generates QR code as the user types
+    function doGenerate() {
+        const text = textarea.value.trim();
+        qrDiv.innerHTML = '';
+        if(!text){
+            downloadBtn.style.display = 'none';
+            return;
+        }
+        qr = new QRCode(qrDiv, {
+            text: text,
+            width: 180,
+            height: 180,
+            colorDark: "#355C7D",
+            colorLight: "#fff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+        downloadBtn.style.display = 'inline-block';
+    }
+
+    textarea.addEventListener('input', doGenerate);
+
+    // Pressing Enter (without shift) submits/generates
+    textarea.addEventListener('keydown', function(e){
+        if(e.key === "Enter" && !e.shiftKey){
+            e.preventDefault();
+            doGenerate();
+        }
+    });
+
+    downloadBtn.addEventListener('click', function(){
+        let img = qrDiv.querySelector('img');
+        let canvas = qrDiv.querySelector('canvas');
+        let url = img ? img.src : (canvas ? canvas.toDataURL("image/png") : null);
+        if(url){
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "qrcode.png";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    });
+
+    // On page load, auto-generate QR if textarea not empty
+    window.onload = function(){
+        if(textarea.value.trim()) doGenerate();
+    };
+    </script>
+</body>
+</html>
